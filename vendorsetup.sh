@@ -39,7 +39,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
  	export ALLOW_MISSING_DEPENDENCIES=true
  	
  	#OFR build settings & info
- 	export FOX_VANILLA_BUILD=1
+ 	export OF_MAINTAINER="Dhanush"
+	export FOX_VANILLA_BUILD=1
 	export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
 	export TARGET_DEVICE_ALT="marble"
 	export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
