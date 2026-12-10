@@ -1,0 +1,54 @@
+name: Build OrangeFox for marble
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tree
+          persist-credentials: false
+
+      - name: Prepare hosted runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+          sudo apt-get update -qq
+          sudo apt-get install -y bc bison build-essential cpio flex g++-multilib gcc-multilib gperf libelf-dev libncurses5 libssl-dev libxml2-utils lz4 lzop pngcrush rsync squashfs-tools xsltproc zip zstd
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/repo"
+          chmod +x "$RUNNER_TEMP/repo"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          git config --global user.name "OrangeFox CI"
+          git config --global user.email "ci@localhost"
+
+      - name: Sync OrangeFox fox_16.0
+        run: |
+          mkdir source
+          cd source
+          repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0
+          repo sync -c --no-tags --no-clone-bundle --retry-fetches=3 -j4
+          mkdir -p device/xiaomi/marble
+          rsync -a --exclude=.git "$GITHUB_WORKSPACE/tree/" device/xiaomi/marble/
+
+      - name: Compile recovery
+        working-directory: source
+        env:
+          FOX_BUILD_DEVICE: marble
+          FOX_BUILD_TYPE: Unofficial
+        run: |
+          source build/envsetup.sh
+          source device/xiaomi/marble/vendorsetup.sh marble
+          test "$TARGET_PRODUCT" = twrp_marble
+          mka -j2 adbd recoveryimage
+          test -s out/target/product/marble/recovery.img
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-marble
+          if-no-files-found: error
+          path: |
+            source/out/target/product/marble/recovery.img
+            source/out/target/product/marble/OrangeFox-*.zip
