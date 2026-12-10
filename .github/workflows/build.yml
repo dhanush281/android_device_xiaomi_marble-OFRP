@@ -1,9 +1,5 @@
 name: Build OrangeFox for marble
-on:
-  workflow_dispatch:
-  push:
-    branches: [fox_16.0]
-    paths: [.github/workflows/build.yml]
+on: workflow_dispatch
 permissions:
   contents: read
 
