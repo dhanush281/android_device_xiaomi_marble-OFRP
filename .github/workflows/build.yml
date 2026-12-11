@@ -1,5 +1,7 @@
 name: Build OrangeFox for marble
-on: workflow_dispatch
+on:
+  push:
+    branches: [ci/marble-j2-39fe395]
 permissions:
   contents: read
 
