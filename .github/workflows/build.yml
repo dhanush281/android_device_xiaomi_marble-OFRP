@@ -42,7 +42,7 @@ jobs:
           source build/envsetup.sh
           source device/xiaomi/marble/vendorsetup.sh marble
           test "$TARGET_PRODUCT" = twrp_marble
-          mka -j4 adbd recoveryimage
+          mka -j2 adbd recoveryimage
           test -s out/target/product/marble/recovery.img
 
       - uses: actions/upload-artifact@v4
